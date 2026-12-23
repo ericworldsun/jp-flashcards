@@ -21,6 +21,7 @@ NOTES = [
     ('07 課程漢語詞.md',   'cword',   '課程漢語詞'),   # 同上；只收音讀詞
     ('08 課程訓讀詞.md',   'ckun',    '課程訓讀詞'),   # 同上；訓讀詞＋音訓混讀詞
     ('09 電子書單字.md',   'ebook',   '電子書單字'),   # 自動產生：Documents\日文\單字整理\_資料\腳本\build_vault_note.py；意思欄含例句，<br> 轉換行
+    ('10 單字夾補充.md',   'extra',   '單字夾補充'),   # 自動產生：Documents\日文\單字整理\_資料\腳本\build_vault_note_extra.py
 ]
 
 def parse_note(path, deck):
@@ -36,10 +37,10 @@ def parse_note(path, deck):
             if not (line.startswith('|') and line.endswith('|')):
                 continue
             cells = [c.strip() for c in line.strip('|').split('|')]
-            is_header = cells and cells[0] in ('單字', '句型', '漢字') and not (deck == 'cword' and cells[0] == '漢字')   # cword 裡「漢字」是一個詞
+            is_header = cells and cells[0] in ('單字', '句型', '漢字') and not (deck in ('cword', 'extra') and cells[0] == '漢字')   # cword 裡「漢字」是一個詞
             if not cells or is_header or set(cells[0]) <= {'-'}:
                 continue
-            if deck in ('base', 'media', 'novel', 'cword', 'ckun', 'ckanji', 'ebook'):
+            if deck in ('base', 'media', 'novel', 'cword', 'ckun', 'ckanji', 'ebook', 'extra'):
                 if len(cells) < 4:
                     continue
                 w, r, mn, src = cells[0], cells[1], cells[2], cells[3]
@@ -83,7 +84,7 @@ def main():
     warnings = []
     for fname, key, label in NOTES:
         path = os.path.join(VAULT, fname)
-        if not os.path.exists(path) and key in ('ckanji', 'cword', 'ckun', 'ebook'):
+        if not os.path.exists(path) and key in ('ckanji', 'cword', 'ckun', 'ebook', 'extra'):
             print('略過（尚未產生）：%s' % fname)
             continue
         cards = parse_note(path, key)
